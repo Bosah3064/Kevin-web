@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imeka Content Studio</title>
+    <!-- Favicon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16x16.png">
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Quill -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════
+           DESIGN TOKENS
+        ═══════════════════════════════════════════════ */
+        :root {
+            --blue-900: #0A2463;
+            --blue-800: #0D2D7A;
+            --blue-700: #1B3A8C;
+            --blue-600: #2A4FAF;
+            --blue-50: #EEF2FF;
+            --green-500: #43B02A;
+            --green-600: #358C22;
+            --green-50: #ECFDF5;
+            --red-500: #E53935;
+            --gray-50: #F8FAFC;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-300: #CBD5E1;
+            --gray-400: #94A3B8;
+            --gray-500: #64748B;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1E293B;
+            --gray-900: #0F172A;
+            --white: #FFFFFF;
+            --radius-sm: 6px;
+            --radius: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(15,23,42,0.06);
+            --shadow: 0 4px 16px rgba(15,23,42,0.06);
+            --shadow-lg: 0 12px 32px rgba(15,23,42,0.08);
+        }
+
+        /* ═══════════════════════════════════════════════
+           RESET & BASE
+        ═══════════════════════════════════════════════ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gray-50); color: var(--gray-800);
+            line-height: 1.5; -webkit-font-smoothing: antialiased;
+        }
+        ::selection { background: var(--blue-50); color: var(--blue-900); }
+
+        /* ═══════════════════════════════════════════════
+           LAYOUT
+        ═══════════════════════════════════════════════ */
+        .layout { display: flex; min-height: 100vh; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 260px; background: var(--blue-900); color: var(--white);
+            display: flex; flex-direction: column; position: fixed;
+            top: 0; left: 0; bottom: 0; z-index: 100;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-header {
+            padding: 22px 20px; display: flex; align-items: center; gap: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .sidebar-header .logo-icon {
+            width: 38px; height: 38px; background: var(--green-500);
+            border-radius: var(--radius-sm); display: flex; align-items: center;
+            justify-content: center; font-weight: 700; font-size: 1.1rem; flex-shrink: 0;
+        }
+        .sidebar-header .logo-text h3 { font-size: 0.95rem; font-weight: 700; line-height: 1.2; }
+        .sidebar-header .logo-text span { font-size: 0.72rem; opacity: 0.5; text-transform: uppercase; letter-spacing: 0.08em; }
+
+        .sidebar-section { padding: 20px 0; flex: 1; }
+        .sidebar-label {
+            padding: 0 20px; font-size: 0.68rem; text-transform: uppercase;
+            letter-spacing: 0.1em; color: rgba(255,255,255,0.3); margin-bottom: 8px; font-weight: 600;
+        }
+        .sidebar-link {
+            display: flex; align-items: center; gap: 12px; padding: 10px 20px;
+            color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.88rem;
+            font-weight: 500; transition: all 0.15s ease; border-left: 3px solid transparent;
+            margin: 1px 0;
+        }
+        .sidebar-link:hover { color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.04); }
+        .sidebar-link.active {
+            color: var(--white); background: rgba(255,255,255,0.08);
+            border-left-color: var(--green-500);
+        }
+        .sidebar-link i { width: 18px; text-align: center; font-size: 0.9rem; }
+        .sidebar-link .badge {
+            margin-left: auto; background: var(--green-500); color: white;
+            font-size: 0.65rem; padding: 2px 7px; border-radius: 10px; font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.07);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .sidebar-footer .avatar {
+            width: 32px; height: 32px; border-radius: 50%; background: var(--blue-700);
+            display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600;
+        }
+        .sidebar-footer .user-info { flex: 1; }
+        .sidebar-footer .user-info p { font-size: 0.8rem; font-weight: 600; line-height: 1.2; }
+        .sidebar-footer .user-info span { font-size: 0.68rem; opacity: 0.4; }
+
+        /* ── Main ── */
+        .main-content { flex: 1; margin-left: 260px; display: flex; flex-direction: column; }
+
+        /* ── Topbar ── */
+        .topbar {
+            background: var(--white); padding: 0 32px; height: 64px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--gray-200); position: sticky; top: 0; z-index: 50;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 16px; }
+        .topbar-left .page-title { font-size: 1.05rem; font-weight: 700; color: var(--gray-900); display: flex; align-items: center; gap: 10px; }
+        .topbar-left .breadcrumb { font-size: 0.78rem; color: var(--gray-400); }
+        .topbar-left .breadcrumb a { color: var(--blue-600); text-decoration: none; }
+
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+        .mobile-toggle {
+            display: none; background: none; border: none; font-size: 1.2rem;
+            color: var(--gray-600); cursor: pointer; padding: 8px;
+        }
+
+        /* ── Page Content ── */
+        .page { padding: 28px 32px; max-width: 1000px; width: 100%; }
+
+        /* ═══════════════════════════════════════════════
+           COMPONENTS
+        ═══════════════════════════════════════════════ */
+
+        /* ── Card ── */
+        .card {
+            background: var(--white); border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg); margin-bottom: 24px;
+            box-shadow: var(--shadow-sm); overflow: hidden;
+        }
+        .card-head {
+            padding: 18px 24px; border-bottom: 1px solid var(--gray-100);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .card-head h2 {
+            font-size: 0.92rem; font-weight: 700; color: var(--gray-900);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .card-head h2 .icon {
+            width: 28px; height: 28px; border-radius: var(--radius-sm);
+            display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem;
+        }
+        .card-head h2 .icon.blue { background: var(--blue-50); color: var(--blue-600); }
+        .card-head h2 .icon.green { background: var(--green-50); color: var(--green-500); }
+        .card-body { padding: 24px; }
+
+        /* ── Form ── */
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group.span { grid-column: 1 / -1; }
+        label {
+            display: block; font-size: 0.82rem; font-weight: 600; color: var(--gray-700);
+            margin-bottom: 6px;
+        }
+        label .opt { font-weight: 400; color: var(--gray-400); }
+        input[type="text"], textarea, select {
+            width: 100%; padding: 10px 14px; border: 1px solid var(--gray-200);
+            border-radius: var(--radius-sm); font-size: 0.9rem; font-family: inherit;
+            color: var(--gray-800); background: var(--white); transition: 0.2s;
+        }
+        input::placeholder, textarea::placeholder { color: var(--gray-400); }
+        input:focus, textarea:focus, select:focus {
+            outline: none; border-color: var(--blue-600);
+            box-shadow: 0 0 0 3px rgba(10,36,99,0.06);
+        }
+        textarea { resize: vertical; min-height: 70px; line-height: 1.6; }
+        .helper { font-size: 0.72rem; color: var(--gray-400); margin-top: 5px; display: flex; justify-content: space-between; }
+
+        /* ── Upload ── */
+        .upload-area {
+            border: 2px dashed var(--gray-200); border-radius: var(--radius);
+            padding: 40px 20px; text-align: center; cursor: pointer;
+            transition: 0.2s; background: var(--gray-50); position: relative;
+        }
+        .upload-area:hover { border-color: var(--blue-600); background: var(--blue-50); }
+        .upload-area .upload-icon {
+            width: 52px; height: 52px; border-radius: 50%; background: var(--blue-50);
+            color: var(--blue-600); display: inline-flex; align-items: center;
+            justify-content: center; font-size: 1.3rem; margin-bottom: 12px;
+        }
+        .upload-area p { font-size: 0.88rem; color: var(--gray-600); margin-bottom: 4px; }
+        .upload-area small { font-size: 0.75rem; color: var(--gray-400); }
+        #preview-img {
+            max-width: 100%; max-height: 220px; margin-top: 16px;
+            border-radius: var(--radius-sm); display: none; border: 1px solid var(--gray-200);
+        }
+        #upload-status { margin-top: 8px; font-size: 0.82rem; font-weight: 600; }
+
+        /* ── Editor ── */
+        .editor-wrap { border: 1px solid var(--gray-200); border-radius: var(--radius); overflow: hidden; }
+        .editor-wrap .ql-toolbar {
+            border: none; border-bottom: 1px solid var(--gray-100);
+            background: var(--gray-50); padding: 10px 14px;
+        }
+        .editor-wrap .ql-container {
+            border: none; font-family: 'Inter', sans-serif; font-size: 0.95rem;
+        }
+        #editor-container { height: 360px; }
+
+        /* ── SEO Meter ── */
+        .seo-bar-wrap { margin-top: 6px; }
+        .seo-bar { height: 6px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+        .seo-bar-fill { height: 100%; border-radius: 3px; transition: all 0.4s ease; width: 0%; }
+        .seo-score-label { font-size: 0.78rem; font-weight: 600; margin-top: 6px; }
+        .seo-checks { margin-top: 14px; display: grid; gap: 6px; }
+        .seo-check {
+            display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--gray-500);
+            padding: 6px 10px; border-radius: var(--radius-sm); background: var(--gray-50);
+        }
+        .seo-check i { font-size: 0.75rem; }
+        .seo-check i.ok { color: var(--green-500); }
+        .seo-check i.no { color: var(--red-500); }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+            border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600;
+            font-family: inherit; cursor: pointer; border: none; transition: 0.15s;
+        }
+        .btn-ghost { background: var(--white); color: var(--gray-600); border: 1px solid var(--gray-200); }
+        .btn-ghost:hover { background: var(--gray-50); border-color: var(--gray-300); }
+        .btn-dark { background: var(--blue-900); color: var(--white); }
+        .btn-dark:hover { background: var(--blue-800); }
+        .btn-green {
+            background: var(--green-500); color: var(--white);
+            box-shadow: 0 2px 8px rgba(67,176,42,0.25);
+        }
+        .btn-green:hover { background: var(--green-600); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(67,176,42,0.3); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+        .btn-sm { padding: 7px 14px; font-size: 0.78rem; }
+
+        /* ── Modal ── */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+            z-index: 200; align-items: center; justify-content: center;
+            backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+        }
+        .modal-box {
+            background: var(--white); width: 92%; max-width: 880px; max-height: 90vh;
+            border-radius: var(--radius-lg); display: flex; flex-direction: column;
+            overflow: hidden; box-shadow: var(--shadow-lg);
+        }
+        .modal-top {
+            padding: 18px 24px; border-bottom: 1px solid var(--gray-100);
+            display: flex; align-items: center; justify-content: space-between; background: var(--gray-50);
+        }
+        .modal-top h2 { font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .modal-mid { padding: 28px 32px; overflow-y: auto; flex: 1; }
+        .modal-bot {
+            padding: 16px 24px; border-top: 1px solid var(--gray-100);
+            display: flex; justify-content: flex-end; gap: 10px; background: var(--gray-50);
+        }
+        .close-btn { background: none; border: none; font-size: 1.2rem; color: var(--gray-400); cursor: pointer; padding: 4px; }
+        .close-btn:hover { color: var(--gray-700); }
+
+        /* ── Preview ── */
+        .pv-title { font-size: 1.8rem; font-weight: 700; color: var(--gray-900); line-height: 1.25; margin-bottom: 12px; }
+        .pv-meta { display: flex; gap: 20px; color: var(--gray-400); font-size: 0.82rem; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--gray-100); }
+        .pv-meta span { display: flex; align-items: center; gap: 6px; }
+        .pv-img { width: 100%; border-radius: var(--radius); margin-bottom: 24px; }
+        .pv-body { font-size: 1rem; line-height: 1.8; color: var(--gray-700); }
+        .pv-body h2, .pv-body h3 { color: var(--gray-900); margin: 24px 0 10px; }
+        .pv-body p { margin-bottom: 16px; }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed; bottom: 24px; right: 24px; padding: 14px 20px;
+            border-radius: var(--radius); color: var(--white); font-size: 0.88rem;
+            font-weight: 500; z-index: 300; display: none; align-items: center; gap: 10px;
+            box-shadow: var(--shadow-lg); min-width: 260px;
+        }
+        .toast.ok { background: var(--green-500); }
+        .toast.err { background: var(--red-500); }
+
+        /* ═══════════════════════════════════════════════
+           RESPONSIVE
+        ═══════════════════════════════════════════════ */
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .mobile-toggle { display: block; }
+            .form-row { grid-template-columns: 1fr; }
+            .page { padding: 20px 16px; }
+            .topbar { padding: 0 16px; }
+        }
+    </style>
+</head>
+<body>
+<script>
+// Auth gate: redirect to login if not authenticated
+(async function() {
+    try {
+        const r = await fetch('api/auth.php?action=check');
+        const j = await r.json();
+        if (!j.success) { window.location.href = 'admin-login.html'; return; }
+        // Update sidebar footer with logged-in user
+        const nameEl = document.querySelector('.sidebar-footer .user-info p');
+        const avatarEl = document.querySelector('.sidebar-footer .avatar');
+        if (nameEl) nameEl.textContent = j.user;
+        if (avatarEl) avatarEl.textContent = j.user.substring(0, 2).toUpperCase();
+    } catch { window.location.href = 'admin-login.html'; }
+})();
+</script>
+<div class="layout">
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="img/favicon.svg" alt="Imeka Ltd" style="height: 36px; width: auto;">
+            <div class="logo-text">
+                <h3>Imeka Studio</h3>
+                <span>Content Manager</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-label">Publish</div>
+            <a href="#" class="sidebar-link active">
+                <i class="fas fa-pen-nib"></i> New Post <span class="badge">New</span>
+            </a>
+            <a href="blog.html" target="_blank" class="sidebar-link">
+                <i class="fas fa-newspaper"></i> All Posts
+            </a>
+
+            <div class="sidebar-label" style="margin-top:24px;">Site</div>
+            <a href="index.html" target="_blank" class="sidebar-link">
+                <i class="fas fa-globe"></i> View Website
+            </a>
+            <a href="blog.html" target="_blank" class="sidebar-link">
+                <i class="fas fa-rss"></i> Blog Page
+            </a>
+        </div>
+
+        <div class="sidebar-section" style="margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.07);">
+            <a href="#" class="sidebar-link" id="btnLogout" style="color: #E53935;">
+                <i class="fas fa-right-from-bracket"></i> Sign Out
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="avatar">KA</div>
+            <div class="user-info">
+                <p>Kevin Arasa</p>
+                <span>Administrator</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ═══ MAIN ═══ -->
+    <div class="main-content">
+
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="topbar-left">
+                    <div class="page-title">
+                        Create New Post 
+                        <button class="btn btn-ghost btn-sm" id="btnOpenEditModal" style="padding: 4px 10px; font-size: 0.75rem;"><i class="fas fa-edit"></i> Edit Existing</button>
+                        <button class="btn btn-ghost btn-sm" id="btnCancelEdit" style="display:none; padding: 4px 10px; font-size: 0.75rem; color: var(--red-500);"><i class="fas fa-times"></i> Cancel Edit</button>
+                    </div>
+                    <div class="breadcrumb"><a href="#">Dashboard</a> &nbsp;/&nbsp; New Post</div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="btn btn-ghost btn-sm" id="btnSaveDraft"><i class="far fa-bookmark"></i> Save Draft</button>
+                <button class="btn btn-dark btn-sm" id="btnPreview"><i class="far fa-eye"></i> Preview</button>
+                <button class="btn btn-green btn-sm" id="btnPublish"><i class="fas fa-paper-plane"></i> Publish</button>
+            </div>
+        </div>
+
+        <!-- Page -->
+        <div class="page">
+            <form id="postForm">
+
+                <!-- Post Details -->
+                <div class="card">
+                    <div class="card-head">
+                        <h2><span class="icon blue"><i class="fas fa-file-lines"></i></span> Post Details</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group span">
+                            <label>Title</label>
+                            <input type="text" id="title" placeholder="e.g. 5 Tax Strategies Every Kenyan SME Should Know" maxlength="70">
+                            <div class="helper"><span>Clear, compelling titles rank better on Google</span><span><span id="titleCount">0</span>/70</span></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select id="category">
+                                    <option value="Tax Planning">Tax Planning</option>
+                                    <option value="Audit & Compliance">Audit & Compliance</option>
+                                    <option value="Business Growth">Business Growth</option>
+                                    <option value="Financial Management">Financial Management</option>
+                                    <option value="Digital Transformation">Digital Transformation</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Author</label>
+                                <select id="author">
+                                    <option value="Kevin Mongare Arasa">Kevin Mongare Arasa</option>
+                                    <option value="Lameck Bosire">Lameck Bosire</option>
+                                    <option value="Sarah Akinyi">Sarah Akinyi</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEO -->
+                <div class="card">
+                    <div class="card-head">
+                        <h2><span class="icon green"><i class="fas fa-chart-line"></i></span> SEO & Discovery</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>Meta Description <span class="opt">(appears in Google results)</span></label>
+                            <textarea id="metaDesc" maxlength="160" placeholder="Write a compelling summary that makes searchers click your result..."></textarea>
+                            <div class="helper"><span>Aim for 120-155 characters</span><span><span id="metaCount">0</span>/160</span></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Focus Keywords <span class="opt">(comma-separated)</span></label>
+                            <input type="text" id="seoKeywords" placeholder="tax planning Kenya, business advisory Rwanda, financial compliance">
+                        </div>
+                        <div class="seo-bar-wrap">
+                            <label>SEO Score</label>
+                            <div class="seo-bar"><div class="seo-bar-fill" id="seoFill"></div></div>
+                            <div class="seo-score-label" id="seoLabel">Add content to see your score</div>
+                        </div>
+                        <div class="seo-checks" id="seoChecks"></div>
+                    </div>
+                </div>
+
+                <!-- Image -->
+                <div class="card">
+                    <div class="card-head">
+                        <h2><span class="icon blue"><i class="fas fa-image"></i></span> Featured Image</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="upload-area" id="dropZone" onclick="document.getElementById('imageInput').click()">
+                            <div class="upload-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+                            <p>Drop an image here, or <strong style="color:var(--blue-600)">browse files</strong></p>
+                            <small>PNG, JPG, or WebP — max 5MB</small>
+                            <input type="file" id="imageInput" accept="image/*" style="display:none">
+                            <img id="preview-img" src="" alt="">
+                            <div id="upload-status"></div>
+                        </div>
+                        <input type="hidden" id="imageUrl" value="">
+                        <input type="hidden" id="originalDate" value="">
+                    </div>
+                </div>
+
+                <!-- Editor -->
+                <div class="card">
+                    <div class="card-head">
+                        <h2><span class="icon green"><i class="fas fa-align-left"></i></span> Content</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="editor-wrap">
+                            <div id="editor-container"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ PREVIEW MODAL ═══ -->
+<div class="modal-overlay" id="previewModal">
+    <div class="modal-box">
+        <div class="modal-top">
+            <h2><i class="far fa-eye" style="color:var(--blue-600)"></i> Post Preview</h2>
+            <button class="close-btn" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-mid">
+            <h1 class="pv-title" id="pv-title"></h1>
+            <div class="pv-meta">
+                <span><i class="fas fa-user"></i> <span id="pv-author"></span></span>
+                <span><i class="fas fa-folder"></i> <span id="pv-category"></span></span>
+                <span><i class="fas fa-calendar-day"></i> <span id="pv-date"></span></span>
+            </div>
+            <img class="pv-img" id="pv-img" src="" style="display:none">
+            <div class="pv-body" id="pv-content"></div>
+        </div>
+        <div class="modal-bot">
+            <button class="btn btn-ghost" id="btnEditMore"><i class="fas fa-pen"></i> Continue Editing</button>
+            <button class="btn btn-green" id="btnPublishFromPreview"><i class="fas fa-paper-plane"></i> Publish Now</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ EDIT SELECT MODAL ═══ -->
+<div class="modal-overlay" id="editListModal">
+    <div class="modal-box" style="max-width: 600px;">
+        <div class="modal-top">
+            <h2><i class="fas fa-list" style="color:var(--blue-600)"></i> Select Blog to Edit</h2>
+            <button class="close-btn" id="closeEditListModal">&times;</button>
+        </div>
+        <div class="modal-mid" style="padding: 15px 20px;">
+            <div id="blogListContainer">
+                <p style="text-align:center; color: var(--gray-500);"><i class="fas fa-spinner fa-spin"></i> Loading blogs...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastMsg"></span></div>
+
+<!-- ═══ SCRIPTS ═══ -->
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+<script>
+// ── Editor ──
+const quill = new Quill('#editor-container', {
+    theme: 'snow',
+    placeholder: 'Start writing your article...',
+    modules: {
+        toolbar: [
+            [{ header: [2, 3, false] }],
+            ['bold', 'italic', 'underline'],
+            [{ list: 'ordered' }, { list: 'bullet' }],
+            ['link', 'blockquote', 'image'],
+            ['clean']
+        ]
+    }
+});
+
+// ── Counters ──
+const titleEl = document.getElementById('title');
+const metaEl = document.getElementById('metaDesc');
+const kwEl = document.getElementById('seoKeywords');
+titleEl.addEventListener('input', () => { document.getElementById('titleCount').textContent = titleEl.value.length; runSEO(); });
+metaEl.addEventListener('input', () => { document.getElementById('metaCount').textContent = metaEl.value.length; runSEO(); });
+kwEl.addEventListener('input', runSEO);
+quill.on('text-change', runSEO);
+
+// ── SEO ──
+function runSEO() {
+    let score = 0; const checks = [];
+    const t = titleEl.value, m = metaEl.value, k = kwEl.value, c = quill.getText();
+
+    if (t.length >= 30 && t.length <= 70) { score += 25; checks.push([true, 'Title length is optimal (30-70 chars)']); }
+    else checks.push([false, 'Title should be 30–70 characters']);
+
+    if (m.length >= 100 && m.length <= 160) { score += 25; checks.push([true, 'Meta description is good']); }
+    else checks.push([false, 'Meta description should be 100–160 characters']);
+
+    if (k.trim().length > 5) { score += 20; checks.push([true, 'Focus keywords are set']); }
+    else checks.push([false, 'Add focus keywords for ranking']);
+
+    if (c.trim().length > 300) { score += 15; checks.push([true, 'Content has sufficient length']); }
+    else checks.push([false, 'Write at least 300 characters']);
+
+    if (document.getElementById('imageUrl').value) { score += 15; checks.push([true, 'Featured image added']); }
+    else checks.push([false, 'Upload a featured image']);
+
+    const fill = document.getElementById('seoFill');
+    fill.style.width = score + '%';
+    fill.style.background = score >= 75 ? 'var(--green-500)' : score >= 40 ? '#F59E0B' : 'var(--red-500)';
+
+    const label = document.getElementById('seoLabel');
+    label.textContent = score >= 75 ? `Great! ${score}/100` : score >= 40 ? `Needs work — ${score}/100` : `Weak — ${score}/100`;
+    label.style.color = score >= 75 ? 'var(--green-500)' : score >= 40 ? '#F59E0B' : 'var(--red-500)';
+
+    document.getElementById('seoChecks').innerHTML = checks.map(
+        ([ok, txt]) => `<div class="seo-check"><i class="fas ${ok ? 'fa-circle-check ok' : 'fa-circle-xmark no'}"></i> ${txt}</div>`
+    ).join('');
+}
+
+// ── Upload ──
+const imageInput = document.getElementById('imageInput');
+const previewImg = document.getElementById('preview-img');
+const imageUrlField = document.getElementById('imageUrl');
+const uploadStatus = document.getElementById('upload-status');
+
+imageInput.addEventListener('change', async function () {
+    if (!this.files?.[0]) return;
+    const fd = new FormData(); fd.append('image', this.files[0]);
+    uploadStatus.innerHTML = '<span style="color:var(--gray-500)">Uploading…</span>';
+    try {
+        const r = await fetch('api/upload.php', { method: 'POST', body: fd });
+        const j = await r.json();
+        if (j.success) {
+            imageUrlField.value = j.url; previewImg.src = j.url; previewImg.style.display = 'block';
+            uploadStatus.innerHTML = '<span style="color:var(--green-500)">✓ Uploaded successfully</span>'; runSEO();
+        } else uploadStatus.innerHTML = `<span style="color:var(--red-500)">✗ ${j.error}</span>`;
+    } catch { uploadStatus.innerHTML = '<span style="color:var(--red-500)">✗ Upload failed</span>'; }
+});
+
+// Drag & Drop
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.borderColor = 'var(--blue-600)'; });
+dz.addEventListener('dragleave', () => dz.style.borderColor = 'var(--gray-200)');
+dz.addEventListener('drop', e => { e.preventDefault(); dz.style.borderColor = 'var(--gray-200)'; if (e.dataTransfer.files.length) { imageInput.files = e.dataTransfer.files; imageInput.dispatchEvent(new Event('change')); } });
+
+// ── Global Edit State ──
+let isEditMode = false;
+let currentEditSlug = '';
+
+// ── Post Data ──
+function getData() {
+    const t = titleEl.value;
+    const slug = isEditMode ? currentEditSlug : t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+    const dateVal = document.getElementById('originalDate').value;
+    return {
+        title: t,
+        slug: slug,
+        category: document.getElementById('category').value,
+        author: document.getElementById('author').value,
+        imageUrl: imageUrlField.value || 'img/tax-tips.jpg',
+        content: quill.root.innerHTML,
+        metaDescription: metaEl.value || t,
+        seoKeywords: kwEl.value,
+        date: (isEditMode && dateVal) ? dateVal : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        isUpdate: isEditMode
+    };
+}
+
+// ── Preview ──
+const modal = document.getElementById('previewModal');
+document.getElementById('btnPreview').addEventListener('click', () => {
+    const d = getData();
+    if (!d.title) { toast('err', 'Enter a title first'); return; }
+    document.getElementById('pv-title').textContent = d.title;
+    document.getElementById('pv-author').textContent = d.author;
+    document.getElementById('pv-category').textContent = d.category;
+    document.getElementById('pv-date').textContent = d.date;
+    document.getElementById('pv-content').innerHTML = d.content;
+    const img = document.getElementById('pv-img');
+    if (d.imageUrl) { img.src = d.imageUrl; img.style.display = 'block'; } else img.style.display = 'none';
+    modal.style.display = 'flex';
+});
+document.getElementById('closeModal').addEventListener('click', () => modal.style.display = 'none');
+document.getElementById('btnEditMore').addEventListener('click', () => modal.style.display = 'none');
+
+// ── Publish ──
+async function publish() {
+    const data = getData();
+    if (!data.title || quill.getText().trim().length < 10) { toast('err', 'Title and content are required'); return; }
+    const btns = document.querySelectorAll('.btn-green');
+    const ogText = isEditMode ? '<i class="fas fa-paper-plane"></i> Update Post' : '<i class="fas fa-paper-plane"></i> Publish';
+    btns.forEach(b => { b.disabled = true; b.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${isEditMode ? 'Updating' : 'Publishing'}…`; });
+    try {
+        const r = await fetch('api/publish.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const j = await r.json();
+        if (j.success) {
+            toast('ok', isEditMode ? 'Updated successfully!' : 'Published successfully!');
+            modal.style.display = 'none';
+            setTimeout(() => window.open(j.url, '_blank'), 800);
+            
+            if (!isEditMode) {
+                document.getElementById('postForm').reset();
+                quill.root.innerHTML = '';
+                previewImg.style.display = 'none'; imageUrlField.value = ''; uploadStatus.innerHTML = '';
+                document.getElementById('titleCount').textContent = '0';
+                document.getElementById('metaCount').textContent = '0';
+                runSEO();
+            }
+        } else toast('err', j.message || 'Publish failed');
+    } catch { toast('err', 'Connection failed'); }
+    btns.forEach(b => { b.disabled = false; b.innerHTML = ogText; });
+}
+document.getElementById('btnPublish').addEventListener('click', publish);
+document.getElementById('btnPublishFromPreview').addEventListener('click', publish);
+
+// ── Edit Mode Logic ──
+const editModal = document.getElementById('editListModal');
+document.getElementById('btnOpenEditModal').addEventListener('click', async () => {
+    editModal.style.display = 'flex';
+    document.getElementById('blogListContainer').innerHTML = '<p style="text-align:center; color: var(--gray-500);"><i class="fas fa-spinner fa-spin"></i> Loading blogs...</p>';
+    
+    try {
+        const r = await fetch('api/list_blogs.php');
+        const j = await r.json();
+        if (j.success && j.blogs.length > 0) {
+            document.getElementById('blogListContainer').innerHTML = j.blogs.map(b => 
+                `<div style="padding: 12px; border-bottom: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 600; color: var(--gray-800);">${b.title}</span>
+                    <button class="btn btn-sm btn-ghost" onclick="loadEditBlog('${b.slug}')">Edit</button>
+                </div>`
+            ).join('');
+        } else {
+            document.getElementById('blogListContainer').innerHTML = '<p style="text-align:center; color: var(--gray-500);">No editable blogs found.</p>';
+        }
+    } catch {
+        document.getElementById('blogListContainer').innerHTML = '<p style="text-align:center; color: var(--red-500);">Failed to load blogs.</p>';
+    }
+});
+
+document.getElementById('closeEditListModal').addEventListener('click', () => editModal.style.display = 'none');
+
+window.loadEditBlog = async function(slug) {
+    editModal.style.display = 'none';
+    toast('ok', 'Loading blog data...');
+    try {
+        const r = await fetch('api/get_blog.php?slug=' + slug);
+        const j = await r.json();
+        if (j.success) {
+            isEditMode = true;
+            currentEditSlug = slug;
+            
+            // Populate form
+            titleEl.value = j.blog.title;
+            document.getElementById('category').value = j.blog.category;
+            
+            // Set author if it exists in options
+            const authorSel = document.getElementById('author');
+            Array.from(authorSel.options).forEach(opt => {
+                if (opt.value.includes(j.blog.author) || j.blog.author.includes(opt.value)) authorSel.value = opt.value;
+            });
+
+            metaEl.value = j.blog.metaDescription;
+            kwEl.value = j.blog.seoKeywords;
+            
+            imageUrlField.value = j.blog.imageUrl;
+            if (j.blog.imageUrl) {
+                previewImg.src = j.blog.imageUrl;
+                previewImg.style.display = 'block';
+            }
+            
+            document.getElementById('originalDate').value = j.blog.date;
+            
+            quill.root.innerHTML = j.blog.body;
+            
+            // Update UI
+            document.getElementById('btnCancelEdit').style.display = 'inline-flex';
+            document.querySelector('.page-title').firstChild.textContent = 'Editing Post ';
+            document.getElementById('btnPublish').innerHTML = '<i class="fas fa-paper-plane"></i> Update Post';
+            document.getElementById('btnPublishFromPreview').innerHTML = '<i class="fas fa-paper-plane"></i> Update Post';
+            
+            runSEO();
+            toast('ok', 'Blog loaded successfully');
+        } else {
+            toast('err', 'Failed to load blog data');
+        }
+    } catch {
+        toast('err', 'Connection failed');
+    }
+};
+
+document.getElementById('btnCancelEdit').addEventListener('click', () => {
+    isEditMode = false;
+    currentEditSlug = '';
+    document.getElementById('postForm').reset();
+    quill.root.innerHTML = '';
+    previewImg.style.display = 'none'; 
+    imageUrlField.value = ''; 
+    document.getElementById('originalDate').value = '';
+    
+    document.getElementById('btnCancelEdit').style.display = 'none';
+    document.querySelector('.page-title').firstChild.textContent = 'New Post ';
+    document.getElementById('btnPublish').innerHTML = '<i class="fas fa-paper-plane"></i> Publish';
+    document.getElementById('btnPublishFromPreview').innerHTML = '<i class="fas fa-paper-plane"></i> Publish Now';
+    runSEO();
+    toast('ok', 'Edit cancelled. Ready for new post.');
+});
+
+// ── Save Draft ──
+document.getElementById('btnSaveDraft').addEventListener('click', () => {
+    const data = getData();
+    localStorage.setItem('imeka_draft', JSON.stringify(data));
+    toast('ok', 'Draft saved locally');
+});
+// Restore draft on load
+window.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('imeka_draft');
+    if (saved) {
+        try {
+            const d = JSON.parse(saved);
+            if (d.title) titleEl.value = d.title;
+            if (d.metaDescription) metaEl.value = d.metaDescription;
+            if (d.seoKeywords) kwEl.value = d.seoKeywords;
+            if (d.category) document.getElementById('category').value = d.category;
+            if (d.author) document.getElementById('author').value = d.author;
+            if (d.content && d.content !== '<p><br></p>') quill.root.innerHTML = d.content;
+            if (d.imageUrl && d.imageUrl !== 'img/tax-tips.jpg') {
+                imageUrlField.value = d.imageUrl; previewImg.src = d.imageUrl; previewImg.style.display = 'block';
+            }
+            document.getElementById('titleCount').textContent = (d.title || '').length;
+            document.getElementById('metaCount').textContent = (d.metaDescription || '').length;
+        } catch {}
+    }
+    runSEO();
+});
+
+// ── Toast ──
+function toast(type, msg) {
+    const t = document.getElementById('toast');
+    t.className = 'toast ' + type;
+    t.querySelector('span').textContent = msg;
+    t.querySelector('i').className = type === 'ok' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+    t.style.display = 'flex';
+    setTimeout(() => t.style.display = 'none', 3500);
+}
+
+// ── Logout ──
+document.getElementById('btnLogout').addEventListener('click', async (e) => {
+    e.preventDefault();
+    try {
+        await fetch('api/auth.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'logout' })
+        });
+    } catch {}
+    window.location.href = 'admin-login.html';
+});
+</script>
+</body>
+</html>
