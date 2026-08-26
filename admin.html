@@ -601,16 +601,33 @@ const uploadStatus = document.getElementById('upload-status');
 
 imageInput.addEventListener('change', async function () {
     if (!this.files?.[0]) return;
-    const fd = new FormData(); fd.append('image', this.files[0]);
-    uploadStatus.innerHTML = '<span style="color:var(--gray-500)">Uploading…</span>';
+    const file = this.files[0];
+    
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+        uploadStatus.innerHTML = '<span style="color:var(--red-500)">✗ File too large (max 5MB)</span>';
+        return;
+    }
+    
+    const fd = new FormData(); fd.append('image', file);
+    uploadStatus.innerHTML = '<span style="color:var(--gray-500)"><i class="fas fa-spinner fa-spin"></i> Uploading…</span>';
     try {
         const r = await fetch('api/upload.php', { method: 'POST', body: fd });
-        const j = await r.json();
+        const text = await r.text();
+        let j;
+        try { j = JSON.parse(text); } catch(e) {
+            console.error('Server response:', text);
+            uploadStatus.innerHTML = '<span style="color:var(--red-500)">✗ Server error — check console</span>';
+            return;
+        }
         if (j.success) {
             imageUrlField.value = j.url; previewImg.src = j.url; previewImg.style.display = 'block';
             uploadStatus.innerHTML = '<span style="color:var(--green-500)">✓ Uploaded successfully</span>'; runSEO();
-        } else uploadStatus.innerHTML = `<span style="color:var(--red-500)">✗ ${j.error}</span>`;
-    } catch { uploadStatus.innerHTML = '<span style="color:var(--red-500)">✗ Upload failed</span>'; }
+        } else uploadStatus.innerHTML = `<span style="color:var(--red-500)">✗ ${j.error || 'Upload failed'}</span>`;
+    } catch(err) { 
+        console.error('Upload error:', err);
+        uploadStatus.innerHTML = '<span style="color:var(--red-500)">✗ Upload failed — check connection</span>'; 
+    }
 });
 
 // Drag & Drop
@@ -628,12 +645,21 @@ function getData() {
     const t = titleEl.value;
     const slug = isEditMode ? currentEditSlug : t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
     const dateVal = document.getElementById('originalDate').value;
+    const cat = document.getElementById('category').value;
+    
+    let defaultImg = 'img/tax-tips.jpg';
+    if (cat === 'Tax Planning') defaultImg = 'img/tax-tips.jpg';
+    else if (cat === 'Audit & Compliance') defaultImg = 'img/kra-audit.jpg';
+    else if (cat === 'Business Growth') defaultImg = 'img/business-scaling.jpg';
+    else if (cat === 'Financial Management') defaultImg = 'img/business-budgeting.png';
+    else if (cat === 'Digital Transformation') defaultImg = 'img/tax-digitalization.jpg';
+
     return {
         title: t,
         slug: slug,
-        category: document.getElementById('category').value,
+        category: cat,
         author: document.getElementById('author').value,
-        imageUrl: imageUrlField.value || 'img/tax-tips.jpg',
+        imageUrl: imageUrlField.value || defaultImg,
         content: quill.root.innerHTML,
         metaDescription: metaEl.value || t,
         seoKeywords: kwEl.value,

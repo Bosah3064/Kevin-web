@@ -329,18 +329,23 @@ $htmlTemplate = <<<HTML
   </article>
 
   <!-- Newsletter Section -->
-  <section class="newsletter">
-      <div class="container">
-          <div class="newsletter-content">
-              <h2>Stay Updated with Our Insights</h2>
-              <p>Subscribe to our newsletter for the latest updates on tax regulations, financial strategies, and business growth tips.</p>
-              <form class="newsletter-form">
-                  <input type="email" placeholder="Enter your email address" required>
-                  <button type="submit" class="btn btn-primary">Subscribe</button>
-              </form>
-          </div>
-      </div>
-  </section>
+  <section class="newsletter" style="background: linear-gradient(135deg, var(--blue-900), var(--blue-700)); padding: 60px 0; color: white; text-align: center; border-radius: 12px; margin: 40px auto; max-width: 1200px; box-shadow: 0 10px 30px rgba(10, 36, 99, 0.15);">
+    <div class="container">
+        <div class="newsletter-content" style="max-width: 700px; margin: 0 auto;">
+            <div class="newsletter-icon" style="font-size: 3rem; margin-bottom: 20px; color: var(--green-500); animation: float 3s ease-in-out infinite;">
+                <i class="fas fa-envelope-open-text"></i>
+            </div>
+            <h2 style="font-size: 2.2rem; margin-bottom: 15px; font-weight: 700;">Stay Updated with Our Insights</h2>
+            <p style="font-size: 1.1rem; opacity: 0.9; margin-bottom: 30px; line-height: 1.6;">Join 5,000+ business leaders in Kenya and Rwanda. Subscribe to our newsletter for the latest updates on tax regulations, financial strategies, and business growth tips.</p>
+            
+            <form class="newsletter-form" style="display: flex; gap: 10px; justify-content: center; max-width: 500px; margin: 0 auto;" onsubmit="event.preventDefault(); alert('Thanks for subscribing!'); this.reset();">
+                <input type="email" placeholder="Enter your business email" required style="flex: 1; padding: 15px 20px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white; outline: none; font-size: 1rem; transition: 0.3s;" onfocus="this.style.borderColor='var(--green-500)'; this.style.background='rgba(255,255,255,0.2)';" onblur="this.style.borderColor='rgba(255,255,255,0.2)'; this.style.background='rgba(255,255,255,0.1)';">
+                <button type="submit" class="btn btn-primary" style="padding: 15px 30px; border-radius: 8px; font-size: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; background: var(--green-500); color: white; border: none; cursor: pointer; transition: 0.3s;" onmouseover="this.style.background='var(--green-600)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='var(--green-500)'; this.style.transform='translateY(0)';">Subscribe</button>
+            </form>
+            <p style="font-size: 0.8rem; opacity: 0.6; margin-top: 15px;"><i class="fas fa-lock"></i> We respect your privacy. Unsubscribe at any time.</p>
+        </div>
+    </div>
+</section>
 
   <!-- Footer -->
   <footer class="footer">
@@ -395,8 +400,7 @@ if (file_put_contents($filePath, $htmlTemplate) === false) {
     exit;
 }
 
-if (!$isUpdate) {
-    // 2. Update blog.html only for new posts
+    // 2. Update blog.html for both new and updated posts
     $blogHtmlPath = '../blog.html';
     if (file_exists($blogHtmlPath)) {
         $blogHtml = file_get_contents($blogHtmlPath);
@@ -409,24 +413,32 @@ if (!$isUpdate) {
             </div>
             <div class="blog-content">
               <h2><a href="{$fileName}">{$title}</a></h2>
-              <p>New insights on {$category} for businesses in Kenya and Rwanda.</p>
+              <p>{$metaDescription}</p>
               <a href="{$fileName}" class="read-more">Read More <i class="fas fa-arrow-right"></i></a>
             </div>
           </article>
-          <!-- NEW POST INJECTION POINT -->
 HTML;
 
-        if (strpos($blogHtml, '<!-- NEW POST INJECTION POINT -->') !== false) {
-            $blogHtml = str_replace('<!-- NEW POST INJECTION POINT -->', $newCard, $blogHtml);
-        } elseif (strpos($blogHtml, '<div class="blog-page active" data-page="1">') !== false) {
-            $blogHtml = str_replace('<div class="blog-page active" data-page="1">', '<div class="blog-page active" data-page="1">' . $newCard, $blogHtml);
+        if ($isUpdate) {
+            // Find and replace the existing article block for this post
+            $pattern = '/<article class="blog-post"[^>]*>.*?<a href="' . preg_quote($fileName, '/') . '".*?<\/article>/s';
+            if (preg_match($pattern, $blogHtml)) {
+                $blogHtml = preg_replace($pattern, $newCard, $blogHtml);
+            }
+        } else {
+            // It's a new post, inject it at the top
+            $newCard .= "\n          <!-- NEW POST INJECTION POINT -->";
+            if (strpos($blogHtml, '<!-- NEW POST INJECTION POINT -->') !== false) {
+                $blogHtml = str_replace('<!-- NEW POST INJECTION POINT -->', $newCard, $blogHtml);
+            } elseif (strpos($blogHtml, '<div class="blog-page active" data-page="1">') !== false) {
+                $blogHtml = str_replace('<div class="blog-page active" data-page="1">', '<div class="blog-page active" data-page="1">' . "\n" . $newCard, $blogHtml);
+            }
         }
 
         $blogHtml = str_replace(['{$c_tax}', '{$c_audit}', '{$c_growth}', '{$c_finance}', '{$c_digital}'], [$c_tax, $c_audit, $c_growth, $c_finance, $c_digital], $blogHtml);
 
         file_put_contents($blogHtmlPath, $blogHtml);
     }
-}
 
 // --- MASS UPDATE ALL EXISTING HTML FILES ---
 $allFiles = glob('../*.html');

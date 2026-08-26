@@ -388,6 +388,34 @@ function generatePostHTML(post) {
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/blog.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "${DOMAIN}/${post.slug}.html"
+      },
+      "headline": "${post.title}",
+      "description": "${post.metaDescription || post.title}",
+      "image": "${post.imageUrl}",  
+      "author": {
+        "@type": "Person",
+        "name": "${post.author}"
+      },  
+      "publisher": {
+        "@type": "Organization",
+        "name": "Imeka Ltd",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "${DOMAIN}/img/logo.png"
+        }
+      },
+      "datePublished": "${post.publishedAt || new Date().toISOString()}",
+      "dateModified": "${post.updatedAt || post.publishedAt || new Date().toISOString()}"
+    }
+    </script>
 </head>
 <body>
     <header class="header">

@@ -598,20 +598,23 @@
     </article>
 
     <!-- Newsletter Section -->
-    <section class="newsletter">
-        <div class="container">
-            <div class="newsletter-content">
-                <h2>Stay Updated with Our Insights</h2>
-                <p>Subscribe to our newsletter for the latest updates on audit processes, tax regulations, and
-                    compliance requirements.</p>
-
-                <form class="newsletter-form">
-                    <input type="email" placeholder="Enter your email address" required>
-                    <button type="submit" class="btn btn-primary">Subscribe</button>
-                </form>
+    <section class="newsletter" style="background: linear-gradient(135deg, var(--blue-900), var(--blue-700)); padding: 60px 0; color: white; text-align: center; border-radius: 12px; margin: 40px auto; max-width: 1200px; box-shadow: 0 10px 30px rgba(10, 36, 99, 0.15);">
+    <div class="container">
+        <div class="newsletter-content" style="max-width: 700px; margin: 0 auto;">
+            <div class="newsletter-icon" style="font-size: 3rem; margin-bottom: 20px; color: var(--green-500); animation: float 3s ease-in-out infinite;">
+                <i class="fas fa-envelope-open-text"></i>
             </div>
+            <h2 style="font-size: 2.2rem; margin-bottom: 15px; font-weight: 700;">Stay Updated with Our Insights</h2>
+            <p style="font-size: 1.1rem; opacity: 0.9; margin-bottom: 30px; line-height: 1.6;">Join 5,000+ business leaders in Kenya and Rwanda. Subscribe to our newsletter for the latest updates on tax regulations, financial strategies, and business growth tips.</p>
+            
+            <form class="newsletter-form" style="display: flex; gap: 10px; justify-content: center; max-width: 500px; margin: 0 auto;" onsubmit="event.preventDefault(); alert('Thanks for subscribing!'); this.reset();">
+                <input type="email" placeholder="Enter your business email" required style="flex: 1; padding: 15px 20px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white; outline: none; font-size: 1rem; transition: 0.3s;" onfocus="this.style.borderColor='var(--green-500)'; this.style.background='rgba(255,255,255,0.2)';" onblur="this.style.borderColor='rgba(255,255,255,0.2)'; this.style.background='rgba(255,255,255,0.1)';">
+                <button type="submit" class="btn btn-primary" style="padding: 15px 30px; border-radius: 8px; font-size: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; background: var(--green-500); color: white; border: none; cursor: pointer; transition: 0.3s;" onmouseover="this.style.background='var(--green-600)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='var(--green-500)'; this.style.transform='translateY(0)';">Subscribe</button>
+            </form>
+            <p style="font-size: 0.8rem; opacity: 0.6; margin-top: 15px;"><i class="fas fa-lock"></i> We respect your privacy. Unsubscribe at any time.</p>
         </div>
-    </section>
+    </div>
+</section>
 
     <!-- Footer -->
     <footer class="footer">
